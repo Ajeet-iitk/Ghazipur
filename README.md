@@ -90,6 +90,7 @@ Depth in the scenery comes from layered parallax: far and near clouds, a hazed b
 - `assets/js/artnook.js` — the artists' corner easter egg (chowk, rose still, soop)
 - `assets/js/kitchen.js` — the kitchen corner easter egg (litti, chokha, launglata)
 - `assets/audio/` — `drip.mp3` (water click), `chhathi-maiya.mp3` (the Chhath song) and small CC0 UI sound effects `sfx-*.mp3` (credits in `SFX-LICENSE.txt`)
+- `assets/js/settings.js`, `assets/css/settings.css` — the Chhath-themed settings drawer (gear in the navbar): sky and season, sound mixer, language, text size, calm motion, picture quality, parallax and more. Saved in `localStorage` (`gzp.settings`)
 - `assets/js/sfx.js` — plays those sound effects on clicks, toggles, tiles and sheets
 - `assets/js/audio.js` — music and sound effects (Web Audio)
 - `assets/js/i18n.js`, `assets/js/app.js` — languages and interactions
