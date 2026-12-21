@@ -105,8 +105,12 @@
       clouds.push({
         x: rnd() * 1.2 - 0.1, y: 0.06 + rnd() * 0.30,
         s: 0.55 + rnd() * 1.25, v: 0.0018 + rnd() * 0.004,
-        a: 0.10 + rnd() * 0.20
+        a: 0.10 + rnd() * 0.20,
+        z: c % 3 === 0 ? 0.45 : c % 3 === 1 ? 0.75 : 1.1      /* far, mid, near */
       });
+      var cc = clouds[c];
+      cc.s *= 0.6 + cc.z * 0.55; cc.v *= 0.4 + cc.z * 0.8; cc.a *= 0.55 + cc.z * 0.5;
+      cc.y = cc.z < 0.6 ? 0.22 + rnd() * 0.16 : cc.y;           /* far clouds hug the horizon */
     }
 
     /* the far bank: domes, shikharas, minarets, houses */
@@ -240,13 +244,36 @@
     }
   }
 
+  function drawRays(p) {
+    var sunA = (1 - smooth(0.55, 0.80, day));
+    if (sunA < 0.02 || mon > 0.3) return;
+    var sp = bodyXY(day / 0.86, 1), hz = horizonY();
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 6; i++) {
+      var a0 = 1.25 + i * 0.22 + Math.sin(time * 0.15 + i * 1.7) * 0.05, wd = 0.05 + (i % 3) * 0.02;
+      var L = H * 0.9;
+      var g = ctx.createLinearGradient(sp.x, sp.y, sp.x + Math.cos(a0) * L, sp.y + Math.sin(a0) * L);
+      g.addColorStop(0, rgba(p.sun, 0.07 * sunA * (0.6 + 0.4 * Math.sin(time * 0.4 + i))));
+      g.addColorStop(1, rgba(p.sun, 0));
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(sp.x, sp.y);
+      ctx.lineTo(sp.x + Math.cos(a0 - wd) * L, sp.y + Math.sin(a0 - wd) * L);
+      ctx.lineTo(sp.x + Math.cos(a0 + wd) * L, sp.y + Math.sin(a0 + wd) * L);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawClouds(p) {
     var hz = horizonY();
-    var col = mix(p.haze, [255, 255, 255], 0.35);
+    var col0 = mix(p.haze, [255, 255, 255], 0.35);
     for (var i = 0; i < clouds.length; i++) {
       var c = clouds[i];
-      var x = ((c.x + time * c.v * 7) % 1.35) - 0.18;
-      var y = c.y * hz;
+      var col = mix(col0, p.bot, (1 - c.z) * 0.45);               /* distant clouds melt into the sky */
+      var x = ((c.x + time * c.v * 7) % 1.35) - 0.18 + pX * 0.03 * c.z;
+      var y = c.y * hz + pY * 6 * c.z - scrollProg * H * 0.03 * c.z;
       var sc = c.s * (Math.min(W, H) / 900) * 90;
       ctx.globalAlpha = c.a * (0.5 + p.star * 0.25);
       for (var k = 0; k < 4; k++) {
@@ -281,7 +308,11 @@
 
   function drawHills(p) {
     var hz = horizonY();
-    var shift = pX * 10;
+    var shift = pX * 14;
+
+    hillPath(hz - H * 0.030, H * 0.016, 0.0016, 2.6, shift * 0.2);
+    ctx.fillStyle = rgba(mix(p.far, p.haze, 0.62), 0.38);
+    ctx.fill();
 
     hillPath(hz - H * 0.012, H * 0.012, 0.0022, 1.2, shift * 0.5);
     ctx.fillStyle = rgba(mix(p.far, p.hill, 0.5), 0.55);
@@ -292,10 +323,11 @@
     ctx.fill();
   }
 
-  function drawSkyline(p, alpha, flip) {
+  function drawSkyline(p, alpha, flip, far) {
     var hz = horizonY();
-    var col = mix(p.far, [12, 20, 24], 0.50);
-    var shift = pX * 16;
+    var col = far ? mix(mix(p.far, p.haze, 0.55), [12, 20, 24], 0.12) : mix(mix(p.far, [12, 20, 24], 0.50), p.haze, 0.14);
+    var shift = pX * (far ? 7 : 18);
+    var fs = far ? 0.62 : 1;
     ctx.save();
     if (flip) {
       ctx.translate(0, hz * 2);
@@ -304,9 +336,9 @@
     ctx.globalAlpha = alpha === undefined ? 1 : alpha;
     for (var i = 0; i < skyline.length; i++) {
       var s = skyline[i];
-      var x = s.x * W + shift;
-      var w = s.w * W;
-      var h = s.h * H;
+      var x = far ? (s.x * 0.94 + 0.03) * W + shift + W * 0.012 : s.x * W + shift;
+      var w = s.w * W * fs;
+      var h = s.h * H * fs;
       var y = hz;
 
       ctx.fillStyle = rgba(col);
@@ -354,7 +386,7 @@
 
     /* lit windows, only when the sky gets warm or dark */
     var lit = smooth(0.66, 0.84, day) * 0.9 + p.warm * 0.18;
-    if (lit > 0.06) {
+    if (lit > 0.06 && !far) {
       ctx.fillStyle = 'rgba(255,196,120,' + (0.55 * lit) + ')';
       for (var j = 0; j < skyline.length; j++) {
         var q = skyline[j];
@@ -405,7 +437,7 @@
     for (var i = 0; i < 26; i++) {
       var q = i / 26;
       var yy = hz + Math.pow(q, 1.7) * (H - hz) * 0.92;
-      var ww = Math.min(W, H) * 0.028 * (1.2 - q) * (0.55 + 0.45 * Math.sin(i * 1.7 + time * 2));
+      var ww = Math.min(W, H) * 0.034 * (1.2 - q) * (0.35 + 0.65 * Math.abs(Math.sin(i * 1.7 + time * 1.3)));
       var xx = bx + Math.sin(time * 1.1 + i * 0.55) * (6 + q * 22);
       ctx.globalAlpha = bAlpha * (1 - q * 0.85);
       ctx.fillStyle = rgba(bcol);
@@ -432,6 +464,35 @@
     }
     ctx.globalAlpha = 1;
 
+    /* natural water: sky reflects strongly far away (fresnel), deeper and darker near us */
+    var fr = ctx.createLinearGradient(0, hz, 0, hz + (H - hz) * 0.45);
+    fr.addColorStop(0, rgba(mix(p.bot, p.haze, 0.4), 0.38));
+    fr.addColorStop(1, rgba(p.bot, 0));
+    ctx.fillStyle = fr;
+    ctx.fillRect(0, hz, W, (H - hz) * 0.45);
+    var dp = ctx.createLinearGradient(0, hz + (H - hz) * 0.5, 0, H);
+    dp.addColorStop(0, rgba(p.deep, 0));
+    dp.addColorStop(1, rgba(p.deep, 0.34));
+    ctx.fillStyle = dp;
+    ctx.fillRect(0, hz + (H - hz) * 0.5, W, (H - hz) * 0.5);
+
+    /* long swell lines, wavy and perspective-scaled: tight near the far bank, wide up close */
+    ctx.lineCap = 'round';
+    for (var wv = 0; wv < 16; wv++) {
+      var wf = (wv + 0.5) / 16, wy = hz + Math.pow(wf, 1.8) * (H - hz) + Math.sin(time * 0.5 + wv) * wf * 2.5;
+      var amp = 0.6 + wf * 3.2, wl = 40 + wf * 170, off = time * (8 + wf * 26) * (wv % 2 ? 1 : -0.7) + wv * 91;
+      ctx.globalAlpha = 0.05 + wf * 0.08;
+      ctx.strokeStyle = wv % 3 === 0 ? rgba(p.deep, 0.9) : rgba(light);
+      ctx.lineWidth = 0.6 + wf * 1.4;
+      ctx.beginPath();
+      for (var wx = -10; wx <= W + 10; wx += 14) {
+        var yy2 = wy + Math.sin((wx + off) / wl * 6.283) * amp + Math.sin((wx - off * 0.6) / (wl * 0.43) * 6.283) * amp * 0.35;
+        if (wx === -10) ctx.moveTo(wx, yy2); else ctx.lineTo(wx, yy2);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
     /* fine sparkle */
     if (p.star < 0.8) {
       for (var s = 0; s < 18; s++) {
@@ -449,7 +510,7 @@
     var hz = horizonY();
     for (var i = 0; i < 3; i++) {
       var y = hz - H * 0.035 + i * H * 0.028;
-      var drift = Math.sin(time * 0.12 + i) * W * 0.05;
+      var drift = Math.sin(time * 0.12 + i) * W * 0.05 + pX * (10 + i * 14);
       var g = ctx.createLinearGradient(0, y - 30, 0, y + 34);
       var a = (0.10 + i * 0.03) * (0.7 + (1 - p.star) * 0.5);
       g.addColorStop(0, rgba(p.haze, 0));
@@ -1736,6 +1797,11 @@
     g.addColorStop(1, p.star > 0.5 ? 'rgba(2,6,12,0.42)' : 'rgba(12,18,16,0.22)');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, W, H);
+    var fgd = ctx.createLinearGradient(0, H * 0.72, 0, H);
+    fgd.addColorStop(0, 'rgba(6,12,14,0)');
+    fgd.addColorStop(1, 'rgba(6,12,14,' + (p.star > 0.5 ? 0.30 : 0.18) + ')');
+    ctx.fillStyle = fgd;
+    ctx.fillRect(0, H * 0.72, W, H * 0.28);
   }
 
   /* ── frame ────────────────────────────────────────────────── */
@@ -1753,10 +1819,12 @@
     drawSky(P);
     drawBodies(P);
     drawClouds(P);
+    drawRays(P);
     drawStorm(P);
     ctx.save();
     ctx.translate(0, bob);
     drawHills(P);
+    drawSkyline(P, 0.55, false, true);
     drawSkyline(P, 1, false);
     drawBirds(P);
     drawMist(P);

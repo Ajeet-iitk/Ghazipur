@@ -2732,3 +2732,25 @@ html[data-theme="night"] .site-nav .nav-farm{ color:#9fcf7a; }
 
 /* Farm button: same pill as the other hero buttons, with a green icon. */
 .btn-farm{ --farm-door:var(--paper); } .btn-ghost.btn-farm .ic{ color:#5a8a3a; } .btn-farm:hover{ border-color:#5a8a3a; }
+
+/* ── Text depth: soft layered shadows so type lifts off the scenery ── */
+.hero-title, .hero-deva{
+  text-shadow:0 1px 0 rgba(255,255,255,.35), 0 2px 4px rgba(20,30,24,.18), 0 8px 24px rgba(20,30,24,.22), 0 22px 48px rgba(20,30,24,.18);
+}
+.hero-sub, .hero-lede{ text-shadow:0 1px 2px rgba(255,250,240,.45), 0 4px 18px rgba(20,30,24,.22); }
+.chapter h2, .pull p, .poppy-quote blockquote{
+  text-shadow:0 1px 0 rgba(255,255,255,.28), 0 3px 10px rgba(20,30,24,.14), 0 14px 34px rgba(20,30,24,.12);
+}
+.chapter h3{ text-shadow:0 1px 0 rgba(255,255,255,.22), 0 4px 14px rgba(20,30,24,.12); }
+.lede{ text-shadow:0 1px 10px rgba(255,250,240,.35); }
+.eyebrow{ text-shadow:0 1px 6px rgba(20,30,24,.14); }
+.chapter-dark h2, .chapter-dark h3, .chapter-dark .pull p, .chapter-dark blockquote,
+.chapter-dark .hero-title{
+  text-shadow:0 1px 1px rgba(0,0,0,.45), 0 4px 12px rgba(0,0,0,.4), 0 16px 40px rgba(0,0,0,.45);
+}
+.chapter-dark .lede, .chapter-dark .eyebrow{ text-shadow:0 1px 8px rgba(0,0,0,.45); }
+html[data-theme="night"] .hero-title, html[data-theme="night"] .hero-deva,
+html[data-theme="night"] .chapter h2, html[data-theme="night"] .chapter h3,
+html[data-theme="night"] .hero-sub, html[data-theme="night"] .hero-lede{
+  text-shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 20px rgba(0,0,0,.45), 0 18px 44px rgba(0,0,0,.4);
+}
