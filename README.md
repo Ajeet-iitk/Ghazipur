@@ -59,6 +59,19 @@ No build step. Open `index.html`, or serve the folder:
 python -m http.server 8000
 ```
 
+## Performance
+
+The scene is built to stay smooth on modest phones and laptops:
+
+- **Scripts load with `defer`**, so the page paints before any JavaScript runs. Order is preserved.
+- **Clouds are drawn once to small cached sprites** and re-tinted only when the sky colour has really changed, instead of building gradients every frame.
+- **The vignette and foreground shade are cached gradients**, rebuilt only on resize or at the day/night switch.
+- **Render resolution is capped at 1.5x** the CSS size, and adapts: if frames run slow it drops to 1x (then 0.75x) and the canvas is rebuilt, so weak devices keep a steady frame rate.
+- **Resize is debounced**, so dragging the window does not rebuild the scene on every event.
+- The scene pauses when the tab is hidden, honours `prefers-reduced-motion`, and the other canvases (Explore, kitchen, mango, art nook) only animate while on screen.
+
+Depth in the scenery comes from layered parallax: far and near clouds, a hazed back row of the far bank, soft sun rays, layered mist and a darker foreground edge. Water has sky reflection near the far bank, deeper tones close up, and perspective swell lines.
+
 ## Structure
 
 - `index.html` — page

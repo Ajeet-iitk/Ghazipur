@@ -11,7 +11,7 @@
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var W = 0, H = 0, DPR = 1;
+  var W = 0, H = 0, DPR = 1, dprCap = 1.5, slowFrames = 0, fastFrames = 0;
   var time = 0;            /* animation clock, in seconds */
   var day = 0.18, target = 0.18;   /* 0 = before dawn, 1 = deep night */
   var scrollProg = 0;
@@ -75,7 +75,7 @@
 
   /* ── setup ────────────────────────────────────────────────── */
   function resize() {
-    DPR = Math.min(2, window.devicePixelRatio || 1);
+    DPR = Math.min(dprCap, window.devicePixelRatio || 1);
     W = window.innerWidth;
     H = window.innerHeight;
     canvas.width = Math.round(W * DPR);
@@ -266,6 +266,29 @@
     ctx.restore();
   }
 
+  /* each cloud is painted once to a small sprite and re-tinted only when the sky colour has really moved */
+  function cloudSprite(c, col, sc) {
+    var key = ((col[0] >> 3) << 10) | ((col[1] >> 3) << 5) | (col[2] >> 3);
+    if (c.spr && c.key === key && c.sprSc === sc) return c.spr;
+    var w = Math.ceil(sc * 3.4), h = Math.ceil(sc * 1.7);
+    var cv = c.spr && c.sprSc === sc ? c.spr : document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var g2 = cv.getContext('2d');
+    for (var k = 0; k < 4; k++) {
+      var ox = w / 2 + (k - 1.5) * sc * 0.62;
+      var oy = h / 2 + (k % 2 === 0 ? -1 : 1) * sc * 0.13;
+      var rr = sc * (0.55 + (k % 3) * 0.14);
+      var g = g2.createRadialGradient(ox, oy, 0, ox, oy, rr);
+      g.addColorStop(0, rgba(col, 0.55));
+      g.addColorStop(0.6, rgba(col, 0.22));
+      g.addColorStop(1, rgba(col, 0));
+      g2.fillStyle = g;
+      g2.beginPath(); g2.arc(ox, oy, rr, 0, 6.283); g2.fill();
+    }
+    c.spr = cv; c.key = key; c.sprSc = sc;
+    return cv;
+  }
+
   function drawClouds(p) {
     var hz = horizonY();
     var col0 = mix(p.haze, [255, 255, 255], 0.35);
@@ -274,21 +297,10 @@
       var col = mix(col0, p.bot, (1 - c.z) * 0.45);               /* distant clouds melt into the sky */
       var x = ((c.x + time * c.v * 7) % 1.35) - 0.18 + pX * 0.03 * c.z;
       var y = c.y * hz + pY * 6 * c.z - scrollProg * H * 0.03 * c.z;
-      var sc = c.s * (Math.min(W, H) / 900) * 90;
+      var sc = Math.round(c.s * (Math.min(W, H) / 900) * 90);
+      var spr = cloudSprite(c, col, sc);
       ctx.globalAlpha = c.a * (0.5 + p.star * 0.25);
-      for (var k = 0; k < 4; k++) {
-        var ox = (k - 1.5) * sc * 0.62;
-        var oy = (k % 2 === 0 ? -1 : 1) * sc * 0.13;
-        var rr = sc * (0.55 + (k % 3) * 0.14);
-        var g = ctx.createRadialGradient(x * W + ox, y + oy, 0, x * W + ox, y + oy, rr);
-        g.addColorStop(0, rgba(col, 0.55));
-        g.addColorStop(0.6, rgba(col, 0.22));
-        g.addColorStop(1, rgba(col, 0));
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(x * W + ox, y + oy, rr, 0, 6.283);
-        ctx.fill();
-      }
+      ctx.drawImage(spr, x * W - spr.width / 2, y - spr.height / 2);
     }
     ctx.globalAlpha = 1;
   }
@@ -1791,16 +1803,21 @@
     }
   }
 
+  var vigCache = { key: '', g: null, f: null };
   function drawVignette(p) {
-    var g = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.28, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
-    g.addColorStop(0, 'rgba(0,0,0,0)');
-    g.addColorStop(1, p.star > 0.5 ? 'rgba(2,6,12,0.42)' : 'rgba(12,18,16,0.22)');
-    ctx.fillStyle = g;
+    var nt = p.star > 0.5, key = W + 'x' + H + (nt ? 'n' : 'd');
+    if (vigCache.key !== key) {
+      var g = ctx.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.28, W * 0.5, H * 0.5, Math.max(W, H) * 0.78);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, nt ? 'rgba(2,6,12,0.42)' : 'rgba(12,18,16,0.22)');
+      var fgd = ctx.createLinearGradient(0, H * 0.72, 0, H);
+      fgd.addColorStop(0, 'rgba(6,12,14,0)');
+      fgd.addColorStop(1, 'rgba(6,12,14,' + (nt ? 0.30 : 0.18) + ')');
+      vigCache = { key: key, g: g, f: fgd };
+    }
+    ctx.fillStyle = vigCache.g;
     ctx.fillRect(0, 0, W, H);
-    var fgd = ctx.createLinearGradient(0, H * 0.72, 0, H);
-    fgd.addColorStop(0, 'rgba(6,12,14,0)');
-    fgd.addColorStop(1, 'rgba(6,12,14,' + (p.star > 0.5 ? 0.30 : 0.18) + ')');
-    ctx.fillStyle = fgd;
+    ctx.fillStyle = vigCache.f;
     ctx.fillRect(0, H * 0.72, W, H * 0.28);
   }
 
@@ -1851,6 +1868,10 @@
     if (!last) last = now;
     var dt = Math.min(64, now - last);
     last = now;
+    /* if the device struggles, quietly lower the render resolution; raise it again if it recovers */
+    if (dt > 26) { slowFrames++; fastFrames = 0; } else if (dt < 19) { fastFrames++; slowFrames = Math.max(0, slowFrames - 1); }
+    if (slowFrames > 45 && dprCap > 1) { dprCap = 1; slowFrames = 0; resize(); }
+    else if (slowFrames > 90 && dprCap > 0.75) { dprCap = 0.75; slowFrames = 0; resize(); }
 
     target = clamp(target, 0, 1);
     /* an exponential glide, slow enough to read as light changing */
@@ -2293,7 +2314,8 @@
     }
   }, { passive: true });
 
-  window.addEventListener('resize', resize);
+  var rsT = 0;
+  window.addEventListener('resize', function () { clearTimeout(rsT); rsT = setTimeout(resize, 120); });
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) api.pause(); else api.resume();
   });
