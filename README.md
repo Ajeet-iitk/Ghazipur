@@ -5,7 +5,7 @@ Light and dark modes, mobile friendly, with background music, ambient animation 
 
 ![Hero](assets/img/screens/hero.png)
 
-**Everything on the site is drawn in code (canvas, SVG and Web Audio), apart from two short audio clips. No framework, no build step.** The home view reacts to the weather, the time of day and your clicks; every chapter has something to play with, and the Explorer's Dial lists all of it.
+**Everything on the site is drawn in code (canvas, SVG and Web Audio), apart from a few short audio clips. No framework, no build step.** The home view reacts to the weather, the time of day and your clicks; every chapter has something to play with, and the Explorer's Dial lists all of it.
 
 ## Highlights
 
@@ -89,6 +89,7 @@ Depth in the scenery comes from layered parallax: far and near clouds, a hazed b
 - `assets/js/festivals.js` — animated festival scenes and the match game
 - `assets/js/artnook.js` — the artists' corner easter egg (chowk, rose still, soop)
 - `assets/js/kitchen.js` — the kitchen corner easter egg (litti, chokha, launglata)
-- `assets/audio/` — `drip.mp3` (water click) and `chhathi-maiya.mp3` (the Chhath song)
+- `assets/audio/` — `drip.mp3` (water click), `chhathi-maiya.mp3` (the Chhath song) and small CC0 UI sound effects `sfx-*.mp3` (credits in `SFX-LICENSE.txt`)
+- `assets/js/sfx.js` — plays those sound effects on clicks, toggles, tiles and sheets
 - `assets/js/audio.js` — music and sound effects (Web Audio)
 - `assets/js/i18n.js`, `assets/js/app.js` — languages and interactions

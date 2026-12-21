@@ -1,0 +1,10 @@
+Sound effects in this folder (sfx-*.mp3) were trimmed and re-encoded to small mono MP3s from:
+
+- "UI SFX Set" by Kenney Vleugels (www.kenney.nl) - CC0 (public domain)
+  https://opengameart.org/content/51-ui-sound-effects-buttons-switches-and-clicks
+  -> sfx-click.mp3, sfx-toggle.mp3
+- "100 CC0 SFX" - CC0 (public domain)
+  https://opengameart.org/content/100-cc0-sfx
+  -> sfx-paper.mp3, sfx-plop.mp3, sfx-wood.mp3, sfx-splash.mp3
+
+No attribution is required; it is given here out of courtesy.
