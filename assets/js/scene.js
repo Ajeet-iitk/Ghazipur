@@ -337,16 +337,16 @@
 
   function drawSkyline(p, alpha, flip, far) {
     var hz = horizonY();
-    var col = far ? mix(mix(p.far, p.haze, 0.55), [12, 20, 24], 0.12) : mix(mix(p.far, [12, 20, 24], 0.50), p.haze, 0.14);
+    var col = far ? mix(mix(p.far, [12, 20, 24], 0.30), p.haze, 0.30) : mix(p.far, [12, 20, 24], 0.50);
     var shift = pX * (far ? 7 : 18);
     var fs = far ? 0.62 : 1;
     /* one shared gradient: lit and darker at the crown, melting into haze at the waterline */
     var topY = hz - H * (far ? 0.07 : 0.115);
     var sg = ctx.createLinearGradient(0, topY, 0, hz);
-    var crown = far ? col : mix(col, [10, 16, 20], 0.18);
-    var foot = mix(col, p.haze, far ? 0.45 : 0.55);
-    sg.addColorStop(0, rgba(mix(crown, p.sun, 0.07 * p.warm)));
-    sg.addColorStop(0.55, rgba(col));
+    var crown = col;
+    var foot = mix(col, p.haze, far ? 0.18 : 0.06);
+    sg.addColorStop(0, rgba(crown));
+    sg.addColorStop(0.7, rgba(col));
     sg.addColorStop(1, rgba(foot));
     ctx.save();
     if (flip) {
@@ -362,7 +362,7 @@
       var y = hz;
 
       ctx.fillStyle = sg;
-      ctx.globalAlpha = (alpha === undefined ? 1 : alpha) * (0.86 + 0.14 * s.off);   /* neighbours differ a little in tone */
+      ctx.globalAlpha = (alpha === undefined ? 1 : alpha) * (0.95 + 0.05 * s.off);   /* neighbours differ a little in tone */
       ctx.beginPath();
       if (s.type === 'dome') {
         var br = h * 0.50;
@@ -442,7 +442,7 @@
     /* ripples slice the mirror image into drifting bands, so it wavers like real water */
     for (var rb = 0; rb < 22; rb++) {
       var rf2 = (rb + 0.5) / 22, ry = hz + Math.pow(rf2, 1.5) * (H - hz) * 0.55;
-      ctx.globalAlpha = 0.18 + 0.3 * Math.abs(Math.sin(time * 0.7 + rb * 1.9));
+      ctx.globalAlpha = 0.06 + 0.14 * Math.abs(Math.sin(time * 0.7 + rb * 1.9));
       ctx.fillStyle = rgba(mix(p.water, p.bot, 0.25));
       ctx.fillRect(0, ry, W, 1 + rf2 * 3.2);
     }
@@ -1860,7 +1860,7 @@
     ctx.save();
     ctx.translate(0, bob);
     drawHills(P);
-    drawSkyline(P, 0.55, false, true);
+    drawSkyline(P, 0.4, false, true);
     drawSkyline(P, 1, false);
     drawBirds(P);
     drawMist(P);
