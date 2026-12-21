@@ -308,6 +308,9 @@
     requestAnimationFrame(function () { wrap.classList.add('is-open'); backdrop.classList.add('is-open'); });
     btn.setAttribute('aria-expanded', 'true');
     root.classList.add('st-shown');
+    /* the river behind is dimmed and out of reach, so let it rest while the drawer is open */
+    if (window.Scene && S.live && window.Scene.pause) window.Scene.pause();
+    $$('.rs-svg').forEach(function (v) { try { v.pauseAnimations(); } catch (e) {} });
     setTimeout(function () { var c = $('#stClose'); if (c) c.focus(); }, 60);
   }
   function close() {
@@ -315,6 +318,8 @@
     wrap.classList.remove('is-open'); backdrop.classList.remove('is-open');
     btn.setAttribute('aria-expanded', 'false');
     root.classList.remove('st-shown');
+    if (window.Scene && S.live && window.Scene.resume) window.Scene.resume();
+    $$('.rs-svg').forEach(function (v) { try { if (!S.calm) v.unpauseAnimations(); } catch (e) {} });
     setTimeout(function () { wrap.hidden = true; backdrop.hidden = true; }, 320);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
   }
