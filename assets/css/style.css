@@ -2764,3 +2764,18 @@ html[data-theme="night"] .chapter h2, html[data-theme="night"] .chapter h3,
 html[data-theme="night"] .hero-sub, html[data-theme="night"] .hero-lede{
   text-shadow:0 1px 2px rgba(0,0,0,.5), 0 6px 20px rgba(0,0,0,.45), 0 18px 44px rgba(0,0,0,.4);
 }
+
+/* ── Indian instruments in the audio dock: tanpura, bansuri, tabla and sitar take turns ── */
+.dock-inst{ position:relative; width:22px; height:22px; flex:none; color:var(--accent); opacity:.55; transition:opacity .4s; }
+.dock-inst .ic{ position:absolute; inset:0; width:22px; height:22px; opacity:0; transform:scale(.7) rotate(-8deg); }
+.dock-inst .ic:first-child{ opacity:1; transform:none; }
+.audio-dock[data-on="true"] .dock-inst{ opacity:1; }
+.audio-dock[data-on="true"] .dock-inst .ic{ animation:instCycle 12s ease-in-out infinite; }
+.audio-dock[data-on="true"] .dock-inst .ic:nth-child(2){ animation-delay:3s; }
+.audio-dock[data-on="true"] .dock-inst .ic:nth-child(3){ animation-delay:6s; }
+.audio-dock[data-on="true"] .dock-inst .ic:nth-child(4){ animation-delay:9s; }
+@keyframes instCycle{
+  0%{ opacity:0; transform:scale(.6) rotate(-10deg); } 4%{ opacity:1; transform:scale(1.08) rotate(3deg); } 8%,22%{ opacity:1; transform:scale(1) rotate(0); }
+  26%,100%{ opacity:0; transform:scale(.7) rotate(8deg); }
+}
+.audio-dock.in-nav .dock-inst, .audio-dock.in-nav .dock-inst .ic{ width:18px; height:18px; }

@@ -1,0 +1,210 @@
+/* ══════════════════════════════════════════════════════════════
+   The settings ghat — a Chhath-themed drawer.
+   Saffron and vermilion for the rising sun, sugarcane green, marigold,
+   bamboo soop trays, thekua, clay diyas and the Ganga's teal.
+   ══════════════════════════════════════════════════════════════ */
+
+/* the navbar button: a small sun-gear that turns when you reach for it */
+.st-open .st-gear{ transition:transform .7s var(--ease-out), color .3s; }
+.st-open:hover .st-gear, .st-open[aria-expanded="true"] .st-gear{ transform:rotate(90deg); color:var(--accent); }
+.st-open[aria-expanded="true"]{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 14%, transparent); }
+
+.st-wrap{
+  --st-saffron:#f28c28; --st-vermilion:#d8431f; --st-marigold:#ffb81c; --st-cane:#5f8f3a; --st-cane-d:#3d6a26;
+  --st-ganga:#3f8a99; --st-cream:#fff4de; --st-card:#fffaf0; --st-ink:#4a2a16; --st-soft:#8a6a4e;
+  --st-line:rgba(138,92,40,.22); --st-bamboo:#d9a95e; --st-bamboo-d:#b07f36; --st-glow:rgba(255,160,40,.5);
+  position:fixed; top:0; right:0; bottom:0; z-index:160; width:min(440px, 100vw);
+  transform:translateX(104%); transition:transform .45s var(--ease-out);
+  display:flex; filter:drop-shadow(-18px 0 40px rgba(60,25,5,.35));
+}
+html[data-theme="night"] .st-wrap{
+  --st-cream:#1a2150; --st-card:#222c66; --st-ink:#fbeccd; --st-soft:#c4b6a0; --st-line:rgba(255,205,120,.22);
+  --st-bamboo:#8a6a3a; --st-bamboo-d:#5e4624; --st-glow:rgba(255,190,80,.55); --st-cane:#79ad4d; --st-cane-d:#4a7a30;
+}
+.st-wrap.is-open{ transform:none; }
+.st-wrap[hidden], .st-backdrop[hidden]{ display:none; }
+.st-backdrop{ position:fixed; inset:0; z-index:155; background:rgba(40,16,4,.45); opacity:0; transition:opacity .35s; -webkit-backdrop-filter:blur(2px); backdrop-filter:blur(2px); }
+.st-backdrop.is-open{ opacity:1; }
+
+.st-panel{
+  position:relative; flex:1; display:flex; flex-direction:column; min-width:0; overflow:hidden;
+  color:var(--st-ink); background:
+    radial-gradient(120% 60% at 50% 0, rgba(255,184,28,.16), transparent 60%),
+    repeating-linear-gradient(45deg, rgba(176,127,54,.05) 0 6px, transparent 6px 12px),
+    repeating-linear-gradient(-45deg, rgba(176,127,54,.05) 0 6px, transparent 6px 12px),
+    var(--st-cream);
+  border-left:3px solid var(--st-marigold);
+  font-family:var(--sans);
+}
+.st-panel::before{ /* a marigold garland running down the edge */
+  content:""; position:absolute; left:-1px; top:0; bottom:0; width:10px; z-index:3; pointer-events:none;
+  background:radial-gradient(circle at 5px 7px, #ffb81c 0 3.4px, #f28c28 3.6px 4.6px, transparent 5px) 0 0/10px 14px repeat-y;
+  opacity:.9;
+}
+
+/* ── the head: a sunrise at the ghat ── */
+.st-head{ position:relative; flex:none; height:176px; overflow:hidden; border-bottom:3px solid var(--st-saffron); }
+.st-scene{ position:absolute; inset:0; width:100%; height:100%; }
+.st-rays{ transform-origin:210px 104px; animation:stSpin 80s linear infinite; }
+@keyframes stSpin{ to{ transform:rotate(360deg); } }
+.st-waves{ animation:stWave 9s linear infinite; }
+@keyframes stWave{ to{ transform:translateX(-60px); } }
+.st-float g{ animation:stBob 3.6s ease-in-out infinite; } .st-float g:nth-child(2){ animation-delay:-1.2s; } .st-float g:nth-child(3){ animation-delay:-2.4s; }
+@keyframes stBob{ 50%{ translate:0 -2.5px; } }
+.st-titles{ position:absolute; left:0; right:0; top:.9rem; text-align:center; text-shadow:0 1px 0 rgba(255,255,255,.55), 0 3px 14px rgba(120,50,10,.35); color:#5a2410; }
+.st-titles h2{ font-family:var(--serif); font-size:1.75rem; font-weight:500; letter-spacing:.01em; color:inherit; text-shadow:inherit; line-height:1.05; }
+.st-titles p{ margin:.2rem 0 0; font-size:.66rem; letter-spacing:.16em; text-transform:uppercase; color:#7a3a14; }
+.st-cane-l, .st-cane-r{ position:absolute; bottom:-6px; display:flex; gap:2px; pointer-events:none; }
+.st-cane-l{ left:6px; } .st-cane-r{ right:6px; }
+.st-cane-l svg, .st-cane-r svg{ width:20px; height:104px; filter:drop-shadow(0 2px 2px rgba(40,50,10,.35)); }
+.st-cane-l svg:nth-child(2), .st-cane-r svg:nth-child(1){ height:128px; margin-bottom:-4px; }
+.st-cane-r svg{ transform:scaleX(-1); }
+.st-banana{ position:absolute; right:-8px; top:-10px; width:104px; height:104px; transform:rotate(90deg) scaleX(-1); opacity:.92; pointer-events:none; }
+.st-close{
+  position:absolute; top:.65rem; right:.65rem; z-index:4; width:38px; height:38px; border-radius:50%; display:grid; place-items:center;
+  color:#fff; background:radial-gradient(circle at 35% 30%, #ff9a4a, var(--st-vermilion)); border:2px solid #ffd27a;
+  box-shadow:0 3px 10px rgba(120,30,0,.4), inset 0 1px 2px rgba(255,255,255,.4); transition:transform .3s var(--ease-out);
+}
+.st-close svg{ width:16px; height:16px; } .st-close:hover{ transform:rotate(90deg) scale(1.08); } .st-close:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+/* ── the body ── */
+.st-scroll{ flex:1; overflow-y:auto; overscroll-behavior:contain; padding:.4rem 1.1rem 1.2rem 1.4rem; scrollbar-width:thin; scrollbar-color:var(--st-saffron) transparent; }
+.st-sec{ position:relative; margin-top:1.1rem; padding:.9rem .95rem 1rem; background:var(--st-card); border:1px solid var(--st-line); border-radius:18px; box-shadow:0 10px 24px -16px rgba(120,60,10,.5), inset 0 1px 0 rgba(255,255,255,.5); }
+.st-garland{ position:absolute; left:14px; right:14px; top:-6px; height:12px; pointer-events:none;
+  background:radial-gradient(circle at 7px 6px, #ffb81c 0 3.6px, #f28c28 3.8px 5px, transparent 5.3px) 0 0/14px 12px repeat-x; filter:drop-shadow(0 1px 1px rgba(120,60,10,.35)); }
+.st-sec h3{ display:flex; flex-direction:column; gap:.05rem; margin:.15rem 0 .8rem; color:var(--st-ink); }
+.st-sec h3 span{ font-family:var(--serif); font-size:1.35rem; font-weight:500; display:flex; align-items:center; gap:.5rem; }
+.st-sec h3 span::before{ content:""; width:.62em; height:.62em; border-radius:50%; background:radial-gradient(circle at 35% 30%, #ffe08a, var(--st-saffron) 70%); box-shadow:0 0 0 2px rgba(242,140,40,.25), 0 0 10px var(--st-glow); }
+.st-sec h3 small{ font-size:.64rem; letter-spacing:.13em; text-transform:uppercase; color:var(--st-soft); }
+.st-field{ margin-bottom:.85rem; }
+.st-cap{ font-size:.62rem; letter-spacing:.15em; text-transform:uppercase; color:var(--st-soft); margin:0 0 .4rem .1rem; }
+
+/* ── soop: a bamboo winnowing tray holds the choices ── */
+.st-soop{ display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:.4rem; padding:.4rem; border-radius:16px;
+  background:repeating-linear-gradient(45deg, #d9a95e 0 4px, #c8963f 4px 8px), #d9a95e; box-shadow:inset 0 2px 5px rgba(80,40,0,.35), 0 1px 0 rgba(255,255,255,.4); border:2px solid #a8742c; }
+html[data-theme="night"] .st-soop{ background:repeating-linear-gradient(45deg, #6e5128 0 4px, #5c421f 4px 8px), #6e5128; border-color:#8a6a3a; }
+.st-soop button{ position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; min-height:56px; padding:.4rem .2rem; border-radius:12px;
+  color:#5a3a14; font-size:.72rem; font-weight:500; letter-spacing:.02em; background:rgba(255,244,222,.62); border:1px solid rgba(120,70,20,.28);
+  transition:transform .25s var(--ease-out), background .25s, box-shadow .25s, color .25s; }
+html[data-theme="night"] .st-soop button{ color:#f6e2be; background:rgba(30,36,84,.55); border-color:rgba(255,205,120,.25); }
+.st-soop button svg{ width:20px; height:20px; }
+.st-soop button:hover{ transform:translateY(-2px); background:rgba(255,248,232,.9); }
+html[data-theme="night"] .st-soop button:hover{ background:rgba(48,58,116,.85); }
+.st-soop button[aria-checked="true"]{ color:#fff; background:radial-gradient(120% 140% at 50% 0, #ffa43a, var(--st-vermilion)); border-color:#ffd27a;
+  box-shadow:0 0 0 2px rgba(255,210,122,.8), 0 6px 14px -4px rgba(216,67,31,.7), inset 0 1px 1px rgba(255,255,255,.45); transform:translateY(-1px); }
+.st-soop-s button{ min-height:40px; flex-direction:row; }
+
+/* ── Usha and Sandhya: the two arghya moments ── */
+.st-pair{ display:grid; grid-template-columns:1fr 1fr; gap:.55rem; margin:0 0 .9rem; }
+.st-arghya{ display:flex; align-items:center; gap:.5rem; padding:.6rem .7rem; border-radius:14px; text-align:left; font-size:.74rem; font-weight:500; color:#fff;
+  border:2px solid #ffd27a; box-shadow:0 8px 16px -8px rgba(160,60,10,.7), inset 0 1px 1px rgba(255,255,255,.4); transition:transform .3s var(--ease-out), filter .3s; }
+.st-arghya:first-child{ background:linear-gradient(160deg, #ffb347, #f7767a 90%); }
+.st-arghya:last-child{ background:linear-gradient(160deg, #f28c28, #b8365a 55%, #5b3a8a); }
+.st-arghya svg{ width:26px; height:26px; flex:none; filter:drop-shadow(0 1px 2px rgba(80,20,0,.4)); }
+.st-arghya:hover{ transform:translateY(-2px) scale(1.02); filter:brightness(1.06); }
+.st-arghya:active{ transform:scale(.97); }
+
+/* ── diya switches: the flame lights when the option is on ── */
+.st-diya{ position:relative; display:flex; align-items:center; gap:.75rem; width:100%; padding:.55rem .7rem .55rem .5rem; margin-bottom:.55rem; text-align:left;
+  border-radius:14px; background:linear-gradient(180deg, rgba(255,255,255,.35), transparent), var(--st-card); border:1px solid var(--st-line); transition:border-color .3s, box-shadow .4s, background .4s; }
+.st-diya:hover{ border-color:var(--st-saffron); }
+.st-diya:focus-visible, .st-soop button:focus-visible, .st-arghya:focus-visible, .st-tok:focus-visible, .st-reset:focus-visible{ outline:3px solid var(--st-marigold); outline-offset:2px; }
+.st-lamp{ width:46px; height:38px; flex:none; overflow:visible; }
+.st-clay{ fill:#b4582a; } .st-rim{ stroke:#e08a4a; stroke-width:2; fill:none; stroke-linecap:round; }
+.st-halo{ fill:var(--st-glow); opacity:0; transform-origin:24px 14px; transform:scale(.4); transition:opacity .5s, transform .5s var(--ease-out); }
+.st-flame{ fill:#ff9a1f; opacity:0; transform-origin:24px 19px; transform:scale(.2); transition:opacity .4s, transform .5s var(--ease-out); }
+.st-flame2{ fill:#fff3b0; opacity:0; transform-origin:24px 19px; transform:scale(.2); transition:opacity .4s .05s, transform .5s var(--ease-out); }
+.st-diya[aria-checked="true"]{ border-color:var(--st-marigold); box-shadow:0 0 0 1px rgba(255,184,28,.4), 0 8px 22px -10px var(--st-glow); }
+.st-diya[aria-checked="true"] .st-halo{ opacity:.9; transform:scale(1); animation:stHalo 2.2s ease-in-out infinite; }
+.st-diya[aria-checked="true"] .st-flame, .st-diya[aria-checked="true"] .st-flame2{ opacity:1; transform:scale(1); animation:stFlick 1.1s ease-in-out infinite alternate; }
+@keyframes stFlick{ from{ transform:scale(1,1) rotate(-2deg); } to{ transform:scale(.92,1.1) rotate(2deg); } }
+@keyframes stHalo{ 50%{ opacity:.55; } }
+.st-lab{ display:flex; flex-direction:column; min-width:0; flex:1; }
+.st-lab b{ font-weight:500; font-size:.86rem; color:var(--st-ink); display:flex; align-items:center; gap:.4rem; }
+.st-lab i{ font-style:normal; font-size:.68rem; color:var(--st-soft); margin-top:.1rem; }
+.st-state{ font-style:normal; font-size:.6rem; letter-spacing:.12em; text-transform:uppercase; padding:.2rem .5rem; border-radius:999px; color:var(--st-soft); border:1px solid var(--st-line); flex:none; min-width:3.2em; text-align:center; }
+.st-diya[aria-checked="true"] .st-state{ color:#fff; background:linear-gradient(180deg, #ffa43a, var(--st-vermilion)); border-color:transparent; }
+
+/* ── sugarcane sliders with a thekua for a thumb ── */
+.st-row{ display:block; margin:.15rem 0 .8rem; }
+.st-row .st-lab{ flex-direction:row; justify-content:space-between; align-items:center; margin-bottom:.3rem; }
+.st-row output{ font-size:.7rem; font-variant-numeric:tabular-nums; color:var(--st-saffron); font-weight:600; letter-spacing:.04em; }
+.st-ic{ width:17px; height:17px; flex:none; color:var(--st-saffron); }
+.st-mix{ padding:.6rem .7rem .1rem; margin:0 0 .7rem; border-radius:14px; background:rgba(95,143,58,.09); border:1px dashed rgba(95,143,58,.4); }
+.st-cane{
+  --v:50%; -webkit-appearance:none; appearance:none; width:100%; height:26px; background:transparent; cursor:pointer; margin:0;
+}
+.st-cane::-webkit-slider-runnable-track{
+  height:14px; border-radius:8px; border:1px solid var(--st-cane-d);
+  background:
+    linear-gradient(90deg, rgba(255,184,28,.75) var(--v), transparent var(--v)),
+    repeating-linear-gradient(90deg, transparent 0 25px, rgba(30,60,16,.55) 25px 27px),
+    linear-gradient(180deg, #86b955, var(--st-cane) 45%, var(--st-cane-d));
+  box-shadow:inset 0 2px 3px rgba(20,40,10,.4), 0 1px 0 rgba(255,255,255,.35);
+}
+.st-cane::-moz-range-track{
+  height:14px; border-radius:8px; border:1px solid var(--st-cane-d);
+  background:
+    linear-gradient(90deg, rgba(255,184,28,.75) var(--v), transparent var(--v)),
+    repeating-linear-gradient(90deg, transparent 0 25px, rgba(30,60,16,.55) 25px 27px),
+    linear-gradient(180deg, #86b955, var(--st-cane) 45%, var(--st-cane-d));
+  box-shadow:inset 0 2px 3px rgba(20,40,10,.4);
+}
+.st-cane::-webkit-slider-thumb{
+  -webkit-appearance:none; width:26px; height:26px; margin-top:-7px; border-radius:50%; border:2px solid #b97a1e;
+  background:
+    radial-gradient(circle at 50% 50%, #b97a1e 0 2px, transparent 2.5px),
+    radial-gradient(circle at 50% 50%, transparent 0 6px, rgba(150,90,20,.55) 6.5px 8px, transparent 8.5px),
+    radial-gradient(circle at 35% 30%, #ffe08a, #e8a23a 65%, #c97f1e);
+  box-shadow:0 3px 7px rgba(90,40,0,.45), inset 0 1px 2px rgba(255,255,255,.6); transition:transform .2s var(--ease-out);
+}
+.st-cane::-moz-range-thumb{
+  width:22px; height:22px; border-radius:50%; border:2px solid #b97a1e;
+  background:
+    radial-gradient(circle at 50% 50%, #b97a1e 0 2px, transparent 2.5px),
+    radial-gradient(circle at 35% 30%, #ffe08a, #e8a23a 65%, #c97f1e);
+  box-shadow:0 3px 7px rgba(90,40,0,.45);
+}
+.st-cane:hover::-webkit-slider-thumb{ transform:scale(1.1); } .st-cane:active::-webkit-slider-thumb{ transform:scale(1.2) rotate(30deg); }
+.st-cane:focus-visible{ outline:none; } .st-cane:focus-visible::-webkit-slider-thumb{ box-shadow:0 0 0 4px rgba(255,184,28,.55), 0 3px 7px rgba(90,40,0,.45); }
+
+/* ── language: three thekua tokens ── */
+.st-toks{ display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+.st-tok{ display:flex; flex-direction:column; align-items:center; gap:.2rem; padding:.2rem 0; color:var(--st-ink); }
+.st-tok span{ width:52px; height:52px; border-radius:50%; display:grid; place-items:center; font-family:var(--serif); font-size:1.35rem; font-weight:600; color:#6b3a0a;
+  background:radial-gradient(circle at 35% 28%, #ffe9a6, #eab04a 62%, #c98a2c); border:2px solid #b97a1e;
+  box-shadow:inset 0 0 0 4px rgba(255,235,170,.35), inset 0 0 0 5px rgba(150,90,20,.35), 0 4px 8px -2px rgba(90,40,0,.45); transition:transform .3s var(--ease-out), box-shadow .3s; }
+.st-tok small{ font-size:.64rem; color:var(--st-soft); letter-spacing:.04em; }
+.st-tok:hover span{ transform:translateY(-3px) rotate(-6deg); }
+.st-tok[aria-checked="true"] span{ color:#fff; background:radial-gradient(circle at 35% 28%, #ff9a4a, var(--st-vermilion)); border-color:#ffd27a; transform:scale(1.1);
+  box-shadow:0 0 0 3px rgba(255,210,122,.8), 0 0 18px var(--st-glow), inset 0 1px 2px rgba(255,255,255,.4); }
+.st-tok[aria-checked="true"] small{ color:var(--st-vermilion); font-weight:600; }
+
+/* ── instruments ornament ── */
+.st-insts{ display:flex; justify-content:center; gap:1.1rem; margin:-.2rem 0 .85rem; padding:.45rem 0; border-block:1px dashed var(--st-line); }
+.st-insts .st-ic{ width:32px; height:32px; color:var(--st-vermilion); filter:drop-shadow(0 1px 0 rgba(255,255,255,.5)); animation:stSway 3.2s ease-in-out infinite; transform-origin:50% 90%; }
+.st-insts .st-ic:nth-child(2){ animation-delay:-.8s; color:var(--st-saffron); } .st-insts .st-ic:nth-child(3){ animation-delay:-1.6s; color:var(--st-cane); } .st-insts .st-ic:nth-child(4){ animation-delay:-2.4s; color:var(--st-ganga); }
+@keyframes stSway{ 50%{ transform:rotate(7deg) translateY(-2px); } }
+
+/* ── footer: visarjan, the farewell to the river ── */
+.st-foot{ margin-top:1.3rem; text-align:center; }
+.st-reset{ padding:.7rem 1.5rem; border-radius:999px; font-size:.8rem; font-weight:600; letter-spacing:.06em; color:#fff;
+  background:linear-gradient(180deg, #ffa43a, var(--st-vermilion)); border:2px solid #ffd27a; box-shadow:0 8px 18px -8px rgba(216,67,31,.8), inset 0 1px 1px rgba(255,255,255,.45); transition:transform .3s var(--ease-out), filter .3s; }
+.st-reset:hover{ transform:translateY(-2px); filter:brightness(1.07); } .st-reset:active{ transform:scale(.96); }
+.st-foot p{ margin:.9rem 0 .4rem; font-family:var(--serif); font-style:italic; font-size:1.05rem; color:var(--st-vermilion); }
+.st-thekua{ display:flex; justify-content:center; gap:.45rem; padding:.2rem 0 .3rem; }
+.st-thekua i{ width:20px; height:20px; border-radius:50%; background:radial-gradient(circle at 35% 28%, #ffe9a6, #eab04a 62%, #c98a2c); border:1.5px solid #b97a1e;
+  box-shadow:inset 0 0 0 2.5px rgba(255,235,170,.35), 0 2px 3px rgba(90,40,0,.35); animation:stBob 3s ease-in-out infinite; }
+.st-thekua i:nth-child(2){ animation-delay:-.5s; } .st-thekua i:nth-child(3){ animation-delay:-1s; } .st-thekua i:nth-child(4){ animation-delay:-1.5s; } .st-thekua i:nth-child(5){ animation-delay:-2s; }
+
+@media (max-width:480px){
+  .st-head{ height:150px; } .st-titles h2{ font-size:1.45rem; } .st-scroll{ padding:.3rem .8rem 1rem 1.1rem; }
+  .st-banana{ width:84px; height:84px; } .st-cane-l svg, .st-cane-r svg{ height:84px; } .st-cane-l svg:nth-child(2), .st-cane-r svg:nth-child(1){ height:104px; }
+}
+html[lang="hi"] .st-wrap, html[data-lang="hi"] .st-wrap{ font-family:var(--deva); }
+html[data-lang="hi"] .st-titles p, html[data-lang="hi"] .st-cap, html[data-lang="hi"] .st-sec h3 small{ letter-spacing:.02em; text-transform:none; }
+@media (prefers-reduced-motion:reduce){ .st-wrap, .st-backdrop{ transition:none; } .st-wrap *{ animation:none !important; } }
+
+/* ── what the new options do to the whole page ── */
+html.st-calm *, html.st-calm *::before, html.st-calm *::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important; }
+html.st-flat *{ text-shadow:none !important; }

@@ -11,7 +11,7 @@
 
   var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  var W = 0, H = 0, DPR = 1, dprCap = 1.5, slowFrames = 0, fastFrames = 0;
+  var W = 0, H = 0, DPR = 1, dprCap = 1.5, slowFrames = 0, fastFrames = 0, adaptive = true, parK = 1, dens = 1;
   var time = 0;            /* animation clock, in seconds */
   var day = 0.18, target = 0.18;   /* 0 = before dawn, 1 = deep night */
   var scrollProg = 0;
@@ -1718,7 +1718,8 @@
     var fire = day > 0.70;
     if (!petals && !fire) return;
 
-    for (var i = 0; i < motes.length; i++) {
+    var nm = Math.floor(motes.length * dens);
+    for (var i = 0; i < nm; i++) {
       var m = motes[i];
       var drift = time * m.sp * 4 * m.z;
       var y = ((m.y + drift * 0.9) % 1.12) - 0.06;
@@ -1888,15 +1889,16 @@
     last = now;
     /* if the device struggles, quietly lower the render resolution; raise it again if it recovers */
     if (dt > 26) { slowFrames++; fastFrames = 0; } else if (dt < 19) { fastFrames++; slowFrames = Math.max(0, slowFrames - 1); }
-    if (slowFrames > 45 && dprCap > 1) { dprCap = 1; slowFrames = 0; resize(); }
+    if (!adaptive) { /* quality fixed by the user */ }
+    else if (slowFrames > 45 && dprCap > 1) { dprCap = 1; slowFrames = 0; resize(); }
     else if (slowFrames > 90 && dprCap > 0.75) { dprCap = 0.75; slowFrames = 0; resize(); }
 
     target = clamp(target, 0, 1);
     /* an exponential glide, slow enough to read as light changing */
     day += (target - day) * Math.min(1, dt * 0.00085);
     time += dt / 1000;
-    pX += (tpX - pX) * Math.min(1, dt * 0.0022);
-    pY += (tpY - pY) * Math.min(1, dt * 0.0022);
+    pX += (tpX * parK - pX) * Math.min(1, dt * 0.0022);
+    pY += (tpY * parK - pY) * Math.min(1, dt * 0.0022);
 
     updateNature(dt / 1000);
     draw(now / 1000);
@@ -2291,6 +2293,13 @@
     pause: function () { running = false; cancelAnimationFrame(raf); },
     resume: function () { if (!running) { running = true; last = 0; raf = requestAnimationFrame(loop); } },
     getDay: function () { return day; },
+    setQuality: function (q) {
+      adaptive = q === 'auto';
+      dprCap = q === 'high' ? 2 : q === 'low' ? 0.75 : 1.5;
+      slowFrames = 0; resize();
+    },
+    setParallax: function (k) { parK = clamp(k, 0, 1.5); },
+    setDensity: function (k) { dens = clamp(k, 0, 1); },
     _diag: function () { return { day: day, diyas: diyas.map(function (d) { return { x: +d.x.toFixed(3), y: +d.y.toFixed(3), s: +d.s.toFixed(2), life: +d.life.toFixed(2) }; }) }; },
     get horizon() { return horizonY(); }
   };

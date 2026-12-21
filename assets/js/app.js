@@ -1406,6 +1406,17 @@
     });
   }
 
+  /* a small bridge for the settings panel */
+  window.GzpApp = {
+    getThemeMode: function () { return themeMode; },
+    setThemeMode: function (m) {
+      themeMode = m; store.set('gzp.theme', m); skyOverride = null; skyOverrideUntil = 0;
+      setTheme(m, false);
+      if (window.Scene) window.Scene.setTime(m === 'auto' ? skyFromScroll() : m === 'night' ? 0.995 : 0.16);
+    },
+    previewSky: function (v, ms) { previewSky(v); skyOverrideUntil = performance.now() + (ms || 6500); }
+  };
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot);
   } else {

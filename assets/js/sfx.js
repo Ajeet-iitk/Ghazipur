@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var BASE = 'assets/audio/sfx-', VOL = { click: 0.32, toggle: 0.4, paper: 0.45, plop: 0.5, wood: 0.5, splash: 0.45 };
-  var bank = {}, last = 0;
+  var bank = {}, last = 0, gain = 1;
 
   function allowed() {
     var A = window.Ambient;
@@ -24,17 +24,17 @@
     try {
       var a = load(n).cloneNode();
       var m = window.Ambient.getMaster ? window.Ambient.getMaster() : 0.8;
-      a.volume = Math.min(1, VOL[n] * (0.4 + m));
+      a.volume = Math.min(1, VOL[n] * (0.4 + m) * gain);
       a.play().catch(function () {});
     } catch (e) {}
   }
-  window.Sfx = { play: play };
+  window.Sfx = { play: play, setVolume: function (k) { gain = Math.max(0, Math.min(1.5, k)); } };
 
   /* warm the cache after the first touch, so nothing downloads mid-click */
   window.addEventListener('pointerdown', function () { Object.keys(VOL).forEach(load); }, { once: true, passive: true });
 
   var RULES = [
-    ['#themeBtn, .lang button, #audioDock button, .rs-conf', 'toggle'],
+    ['#themeBtn, .lang button, #audioDock button, .st-diya, .st-soop button, .st-tok', 'toggle'],
     ['.rs-chip, .rs-r', 'splash'],
     ['.g2-tile, .g2-card', 'wood'],
     ['.ex-tile, .fest-play, .pc-btn', 'plop'],
