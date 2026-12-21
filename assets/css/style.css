@@ -1717,26 +1717,36 @@ html[lang="hi"] .fest-when{ text-transform:none; letter-spacing:.02em; }
 @media (max-width:820px){ .river-grid .prose{ column-count:1; } }
 
 .rs{
-  --rs-land:#e3d6b8; --rs-f0:#d9c99c; --rs-f1:#c9d3a0; --rs-f2:#e8dcc0; --rs-f3:#bccb92; --rs-tree:#7a9a62;
+  --rs-land:#e3d6b8; --rs-f0:#d9c99c; --rs-f1:#c9d3a0; --rs-f2:#e8dcc0; --rs-f3:#bccb92; --rs-tree:#6d8f56; --rs-tree2:#a2bd78; --rs-sand:#e9dcb8; --rs-deep:#2f6f80;
   --rs-w1:#8ec1c4; --rs-w2:#55909c; --rs-bank:#cdb892; --rs-name:#3b2f26; --rs-lit:0; --rs-mist:.5;
   position:relative; width:100%; margin:clamp(1.6rem,4vw,2.8rem) 0 0; overflow:hidden;
   border-block:1px solid var(--line); background:var(--rs-land);
 }
 html[data-theme="night"] .rs{
-  --rs-land:#16234a; --rs-f0:#1c2c58; --rs-f1:#1a2a52; --rs-f2:#1f3060; --rs-f3:#182850; --rs-tree:#1f3b4b;
+  --rs-land:#16234a; --rs-f0:#1c2c58; --rs-f1:#1a2a52; --rs-f2:#1f3060; --rs-f3:#182850; --rs-tree:#1b3444; --rs-tree2:#2b5060; --rs-sand:#3a4a78; --rs-deep:#0f1f4a;
   --rs-w1:#35579a; --rs-w2:#1b3270; --rs-bank:#2a3a6a; --rs-name:#dfe8ff; --rs-lit:1; --rs-mist:.18;
 }
 .rs-svg{ display:block; width:100%; height:clamp(340px,38vw,540px); }
 .rs-svg .rs-land{ fill:var(--rs-land); }
 .rs-svg .rs-f{ opacity:.85; } .rs-svg .rs-f0{ fill:var(--rs-f0); } .rs-svg .rs-f1{ fill:var(--rs-f1); } .rs-svg .rs-f2{ fill:var(--rs-f2); } .rs-svg .rs-f3{ fill:var(--rs-f3); }
-.rs-svg .rs-tree{ fill:var(--rs-tree); opacity:.8; }
+.rs-svg .rs-tree{ opacity:.92; }
+.rs-svg .rs-tshadow{ fill:#2c3a18; opacity:.16; }
+.rs-svg .rs-hs{ fill:rgba(40,30,20,.25); } .rs-svg .rs-roof{ fill:#a9553a; }
+.rs-svg .rs-shore{ fill:none; stroke:var(--rs-sand); stroke-linecap:round; opacity:.9; }
+.rs-svg .rs-deep{ fill:none; stroke:var(--rs-deep); stroke-linecap:round; opacity:.22; }
+.rs-svg .rs-hl{ fill:none; stroke:#fff; stroke-linecap:round; opacity:0; transition:opacity .5s; }
+.rs-svg .rs-r.is-on .rs-hl{ opacity:.4; }
+.rs-svg .rs-conf{ opacity:.85; }
+.rs-svg .rs-sand{ fill:var(--rs-sand); opacity:.85; }
 .rs-svg .rs-vil rect{ fill:#8a6a4e; } .rs-svg .rs-lit{ fill:#ffd79a; opacity:calc(var(--rs-lit) * .55); animation:rsTwinkle 3.4s ease-in-out infinite; }
+.rs-svg .rs-vil .rs-hs{ fill:rgba(40,30,20,.25); }
 @keyframes rsTwinkle{ 0%,100%{ opacity:calc(var(--rs-lit) * .3); } 50%{ opacity:calc(var(--rs-lit) * .75); } }
 .rs-svg .rs-bank, .rs-svg .rs-water, .rs-svg .rs-flow, .rs-svg .rs-gw, .rs-svg .rs-gflow, .rs-svg .rs-hit{ fill:none; stroke-linecap:round; stroke-linejoin:round; }
 .rs-svg .rs-bank{ stroke:var(--rs-bank); opacity:.9; }
 .rs-svg .rs-hit{ stroke:transparent; stroke-width:34; cursor:pointer; }
 .rs-svg .rs-hit-g{ stroke-width:80; }
-.rs-svg .rs-flow{ stroke:#fff; stroke-dasharray:5 15; opacity:.6; animation:rsFlow 2.2s linear infinite; }
+.rs-svg .rs-flow{ stroke:#fff; stroke-dasharray:5 15; opacity:.5; }
+.rs-svg .rs-r.is-on .rs-flow{ animation:rsFlow 2.2s linear infinite; }
 @keyframes rsFlow{ to{ stroke-dashoffset:-40; } }
 .rs-svg .rs-gflow{ stroke:#fff; stroke-dasharray:34 60; opacity:.5; animation:rsGFlow 7s linear infinite; }
 .rs-svg .rs-gf2{ animation-duration:9s; opacity:.35; stroke-dasharray:22 80; } .rs-svg .rs-gf3{ animation-duration:11s; opacity:.3; stroke-dasharray:18 70; }
@@ -1748,11 +1758,11 @@ html[data-theme="night"] .rs{
 .rs-svg .rs-citylit{ opacity:calc(.3 + var(--rs-lit) * .6); animation:rsTwinkle 4s ease-in-out infinite; }
 .rs-svg.has-sel .rs-r:not(.is-on){ opacity:.5; transition:opacity .5s; }
 .rs-svg .rs-r{ transition:opacity .5s; }
-.rs-svg .rs-r.is-on .rs-water, .rs-svg .rs-r.is-on .rs-gw{ filter:drop-shadow(0 0 7px rgba(255,255,255,.55)); }
 .rs-svg .rs-r.is-on .rs-flow{ opacity:.95; stroke-width:3px; }
 .rs-svg .rs-r.is-on .rs-name{ opacity:1; font-size:21px; }
 .rs-svg .rs-r.is-on .rs-name-g{ font-size:38px; }
-.rs-svg .rs-glowc{ animation:rsTwinkle 2.4s ease-in-out infinite; }
+.rs-svg.is-paused *{ animation-play-state:paused !important; }
+.rs-svg .rs-mist, .rs-svg .rs-bird, .rs-svg .rs-lit{ will-change:transform; }
 .rs-svg .rs-mist{ opacity:var(--rs-mist); animation:rsMist 38s ease-in-out infinite alternate; }
 .rs-svg .rs-mist2{ animation-duration:52s; animation-direction:alternate-reverse; }
 @keyframes rsMist{ from{ transform:translateX(-90px); } to{ transform:translateX(90px); } }
